@@ -17,16 +17,22 @@ public class Main {
                 new TransactionCustomer("C873221189", new BigDecimal("6510099.11"), new BigDecimal("7360101.63")), true, false
         );
 
-        IO.println(t1);
-        IO.println(t2);
+//        IO.println(t1);
+//        IO.println(t2);
 
         IO.println("----------------------------------------------------");
 
         var transactionIngestor = new TransactionIngestor();
-        List<Transaction> transactions = transactionIngestor.read("data/PS_20174392719_1491204439457_log.csv");
-        IO.println(transactions.size());
+//        List<Transaction> transactions = transactionIngestor.read("data/PS_20174392719_1491204439457_log.csv");
+//        IO.println(transactions.size());
+//
+//        transactions.stream().limit(10).forEach(IO::println );
 
-        transactions.stream().limit(10).forEach(IO::println);
+        IO.println("----------------------------------------------------");
+
+        List<Transaction> transactionsBadData = transactionIngestor.read("data/paysim_with_bad_data.csv");
+        IO.println(transactionsBadData.size());
+        transactionsBadData.forEach(IO::println );
 
 
     }
