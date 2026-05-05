@@ -2,6 +2,7 @@ package br.com.zenon;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
@@ -23,17 +24,37 @@ public class Main {
         IO.println("----------------------------------------------------");
 
         var transactionIngestor = new TransactionIngestor();
-//        List<Transaction> transactions = transactionIngestor.read("data/PS_20174392719_1491204439457_log.csv");
+        List<Transaction> transactions = transactionIngestor.read("data/PS_20174392719_1491204439457_log.csv");
 //        IO.println(transactions.size());
 //
 //        transactions.stream().limit(10).forEach(IO::println );
 
         IO.println("----------------------------------------------------");
 
-        List<Transaction> transactionsBadData = transactionIngestor.read("data/paysim_with_bad_data.csv");
-        IO.println(transactionsBadData.size());
-        transactionsBadData.forEach(IO::println );
+//        List<Transaction> transactionsBadData = transactionIngestor.read("data/paysim_with_bad_data.csv");
+//        IO.println(transactionsBadData.size());
+//        transactionsBadData.forEach(IO::println );
 
+        IO.println("----------------------------------------------------");
+
+        var fraudAnalyzer = new FraudAnalyzer(transactions);
+        long fraudCounts = fraudAnalyzer.countFrauds();
+        IO.println("Tota de fraudes: " + fraudCounts);
+
+        List<BigDecimal> highestFraudAmounts = fraudAnalyzer.findHighestValueFraudAmounts(3);
+        IO.println("Top 3 fraudes de maior valor:");
+        highestFraudAmounts.forEach(amount -> IO.println("- %.2f".formatted(amount)));
+
+        List<String> suspiciousClients = fraudAnalyzer.findTopSuspiciousClients(5);
+        IO.println("Top 5 clientes suspeitos:");
+        suspiciousClients.forEach(IO::println);
+
+        BigDecimal totalFraudLoss = fraudAnalyzer.calculateTotalFraudLoss();
+        IO.println("Prejuízo total: " + totalFraudLoss);
+
+        Map<TransactionType, Long> fraudCountByType = fraudAnalyzer.countFraudsByType();
+     IO.println("Fraudes por tipo:");
+     fraudCountByType.forEach((type, count) -> IO.println("- %s %d".formatted(type, count)));
 
     }
 
