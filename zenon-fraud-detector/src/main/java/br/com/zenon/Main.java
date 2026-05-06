@@ -37,25 +37,54 @@ public class Main {
 
         IO.println("----------------------------------------------------");
 
-        var fraudAnalyzer = new FraudAnalyzer(transactions);
-        long fraudCounts = fraudAnalyzer.countFrauds();
-        IO.println("Tota de fraudes: " + fraudCounts);
+//        var fraudAnalyzer = new FraudAnalyzer(transactions);
+//        long fraudCounts = fraudAnalyzer.countFrauds();
+//        IO.println("Tota de fraudes: " + fraudCounts);
+//
+//        List<BigDecimal> highestFraudAmounts = fraudAnalyzer.findHighestValueFraudAmounts(3);
+//        IO.println("Top 3 fraudes de maior valor:");
+//        highestFraudAmounts.forEach(amount -> IO.println("- %.2f".formatted(amount)));
+//
+//        List<String> suspiciousClients = fraudAnalyzer.findTopSuspiciousClients(5);
+//        IO.println("Top 5 clientes suspeitos:");
+//        suspiciousClients.forEach(IO::println);
+//
+//        BigDecimal totalFraudLoss = fraudAnalyzer.calculateTotalFraudLoss();
+//        IO.println("Prejuízo total: " + totalFraudLoss);
+//
+//        Map<TransactionType, Long> fraudCountByType = fraudAnalyzer.countFraudsByType();
+//     IO.println("Fraudes por tipo:");
+//     fraudCountByType.forEach((type, count) -> IO.println("- %s %d".formatted(type, count)));
 
-        List<BigDecimal> highestFraudAmounts = fraudAnalyzer.findHighestValueFraudAmounts(3);
-        IO.println("Top 3 fraudes de maior valor:");
-        highestFraudAmounts.forEach(amount -> IO.println("- %.2f".formatted(amount)));
+     IO.println("----------------------------------------------------");
 
-        List<String> suspiciousClients = fraudAnalyzer.findTopSuspiciousClients(5);
-        IO.println("Top 5 clientes suspeitos:");
-        suspiciousClients.forEach(IO::println);
+     TransactionRepository transactionRepository;
+     transactionRepository = new TransactionListRepository(transactions);
+     String notFoundOriginName = "C12345";
+     transactionRepository.findByOriginName(notFoundOriginName)
+             .ifPresentOrElse(IO::println, () -> IO.println("Transacao nao encontrada para " + notFoundOriginName));
 
-        BigDecimal totalFraudLoss = fraudAnalyzer.calculateTotalFraudLoss();
-        IO.println("Prejuízo total: " + totalFraudLoss);
+     String existingOriginName = "C1231006815";
+     transactionRepository.findByOriginName(existingOriginName)
+             .ifPresentOrElse(IO::println, () -> IO.println("Transacao nao encontrada para " + existingOriginName));
 
-        Map<TransactionType, Long> fraudCountByType = fraudAnalyzer.countFraudsByType();
-     IO.println("Fraudes por tipo:");
-     fraudCountByType.forEach((type, count) -> IO.println("- %s %d".formatted(type, count)));
+     String existingOriginName2 = "C1868032458";
 
+     long startTimeList = System.nanoTime();
+     transactionRepository.findByOriginName(existingOriginName2)
+             .ifPresentOrElse(IO::println, () -> IO.println("Transacao nao encontrada para " + existingOriginName2));
+     long endTimeList = System.nanoTime();
+     IO.println("Tempo de busca - List (ms): " + (endTimeList - startTimeList) / 1_000_000.0);
+
+
+     transactionRepository = new TransactionMapRepository(transactions);
+     startTimeList = System.nanoTime();
+     transactionRepository.findByOriginName(existingOriginName)
+             .ifPresentOrElse(IO::println, () -> IO.println("Transacao nao encontrada para " + existingOriginName));
+
+     endTimeList = System.nanoTime();
+     IO.println("Tempo de busca - Map (ms): " + (endTimeList - startTimeList) / 1_000_000.0);
     }
+
 
 }
